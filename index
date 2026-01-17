@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Comparator Pro Max (Valuation + Tech Levels)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        body { background-color: #f1f5f9; font-family: 'Segoe UI', sans-serif; }
+        .glass-panel {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+        }
+        .winner-glow {
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+            border: 2px solid #22c55e;
+        }
+        .tech-box {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 12px;
+            border: 1px dashed #cbd5e1;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-800"><i class="fa-solid fa-layer-group text-indigo-600 mr-2"></i>Stock Comparator Pro</h1>
+            <p class="text-sm text-slate-500">Valuation & Technical Levels (Support/Resistance)</p>
+        </div>
+        
+        <input type="hidden" id="apiKeyInput" value="d5lj6i1r01qlna886620d5lj6i1r01qlna88662g">
+    </div>
+
+    <div class="max-w-6xl mx-auto glass-panel p-6 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-7 gap-4 items-end">
+            
+            <div class="md:col-span-3">
+                <label class="block text-xs font-bold text-indigo-600 uppercase mb-1">Stock A</label>
+                <select id="ticker1" class="w-full p-3 border-2 border-slate-200 rounded-xl font-bold text-slate-700 focus:border-indigo-500 outline-none cursor-pointer hover:bg-slate-50 transition">
+                    </select>
+            </div>
+
+            <div class="md:col-span-1 flex justify-center pb-3">
+                <div class="bg-indigo-600 text-white rounded-full w-12 h-12 flex items-center justify-center font-bold text-lg shadow-lg">VS</div>
+            </div>
+
+            <div class="md:col-span-3">
+                <label class="block text-xs font-bold text-pink-600 uppercase mb-1">Stock B</label>
+                <div class="flex gap-2">
+                    <select id="ticker2" class="w-full p-3 border-2 border-slate-200 rounded-xl font-bold text-slate-700 focus:border-pink-500 outline-none cursor-pointer hover:bg-slate-50 transition">
+                        </select>
+                    <button onclick="compareStocks()" class="bg-slate-800 text-white px-8 rounded-xl hover:bg-slate-700 transition font-bold shadow-lg whitespace-nowrap">
+                        ANALYZE
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="loading" class="hidden text-center text-indigo-600 mt-6">
+            <i class="fa-solid fa-circle-notch fa-spin text-3xl"></i><br><span class="text-sm font-semibold mt-2 block">Calculating Technical Levels...</span>
+        </div>
+    </div>
+
+    <div id="resultSection" class="hidden max-w-6xl mx-auto space-y-6">
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <div id="card1" class="glass-panel p-6 border-t-4 border-indigo-500 flex flex-col h-full relative">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h2 id="name1" class="text-3xl font-black text-slate-800 tracking-tight">---</h2>
+                        <p class="text-xs text-slate-400 font-bold uppercase">Base Asset</p>
+                    </div>
+                    <span id="price1" class="text-2xl font-mono font-bold text-slate-700">$---</span>
+                </div>
+                
+                <div class="space-y-3 mb-4">
+                    <div class="flex justify-between text-sm"><span class="text-slate-500">P/E Ratio</span> <span id="pe1" class="font-bold">---</span></div>
+                    <div class="flex justify-between text-sm"><span class="text-slate-500">PEG Ratio</span> <span id="peg1" class="font-bold">---</span></div>
+                    <div class="flex justify-between text-sm"><span class="text-slate-500">Growth (5Y)</span> <span id="growth1" class="font-bold">---</span></div>
+                </div>
+
+                <div class="tech-box mt-auto">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-2 text-center"><i class="fa-solid fa-crosshairs mr-1"></i> Technical Levels (Next Session)</p>
+                    <div class="flex justify-between items-center text-center">
+                        <div>
+                            <p class="text-[10px] text-green-600 font-bold uppercase">Support (S1)</p>
+                            <p id="s1_1" class="text-lg font-bold text-green-600">---</p>
+                        </div>
+                        <div class="border-l border-r border-slate-200 px-4">
+                            <p class="text-[10px] text-gray-400 font-bold uppercase">Pivot</p>
+                            <p id="pivot_1" class="text-sm font-bold text-gray-500">---</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-red-500 font-bold uppercase">Resistance (R1)</p>
+                            <p id="r1_1" class="text-lg font-bold text-red-500">---</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="card2" class="glass-panel p-6 border-t-4 border-pink-500 flex flex-col h-full relative">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h2 id="name2" class="text-3xl font-black text-slate-800 tracking-tight">---</h2>
+                        <p class="text-xs text-slate-400 font-bold uppercase">Challenger</p>
+                    </div>
+                    <span id="price2" class="text-2xl font-mono font-bold text-slate-700">$---</span>
+                </div>
+                
+                <div class="space-y-3 mb-4">
+                    <div class="flex justify-between text-sm"><span class="text-slate-500">P/E Ratio</span> <span id="pe2" class="font-bold">---</span></div>
+                    <div class="flex justify-between text-sm"><span class="text-slate-500">PEG Ratio</span> <span id="peg2" class="font-bold">---</span></div>
+                    <div class="flex justify-between text-sm"><span class="text-slate-500">Growth (5Y)</span> <span id="growth2" class="font-bold">---</span></div>
+                </div>
+
+                <div class="tech-box mt-auto">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-2 text-center"><i class="fa-solid fa-crosshairs mr-1"></i> Technical Levels (Next Session)</p>
+                    <div class="flex justify-between items-center text-center">
+                        <div>
+                            <p class="text-[10px] text-green-600 font-bold uppercase">Support (S1)</p>
+                            <p id="s1_2" class="text-lg font-bold text-green-600">---</p>
+                        </div>
+                        <div class="border-l border-r border-slate-200 px-4">
+                            <p class="text-[10px] text-gray-400 font-bold uppercase">Pivot</p>
+                            <p id="pivot_2" class="text-sm font-bold text-gray-500">---</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-red-500 font-bold uppercase">Resistance (R1)</p>
+                            <p id="r1_2" class="text-lg font-bold text-red-500">---</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 glass-panel p-6">
+                 <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">Valuation Comparison Chart</h3>
+                 <div class="h-64">
+                    <canvas id="compChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="lg:col-span-1 glass-panel p-6 bg-gradient-to-br from-slate-800 to-slate-900 text-white">
+                <h3 class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-2"><i class="fa-solid fa-robot mr-2"></i>AI Verdict</h3>
+                <p id="verdictText" class="text-sm leading-relaxed text-gray-300">
+                    Waiting for analysis...
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const popularStocks = [
+            { group: "MAG 7 (Tech Giants)", options: ["META", "NVDA", "TSLA", "AAPL", "MSFT", "GOOGL", "AMZN"] },
+            { group: "Popular Chips", options: ["AMD", "AVGO", "QCOM", "TSM", "INTC", "MU"] },
+            { group: "ETFs (Indices)", options: ["IVV", "QQQ", "VOO", "DIA", "IWM"] },
+            { group: "Commodities/Safety", options: ["SLV", "GLD", "TLT"] },
+            { group: "High Growth", options: ["PLTR", "CRWD", "SNOW", "UBER", "COIN"] }
+        ];
+
+        let myChart = null;
+        let apiKey = "d5lj6i1r01qlna886620d5lj6i1r01qlna88662g"; 
+
+        window.onload = () => {
+            const s1 = document.getElementById('ticker1');
+            const s2 = document.getElementById('ticker2');
+            let html = "";
+            popularStocks.forEach(grp => {
+                html += `<optgroup label="${grp.group}">`;
+                grp.options.forEach(t => html += `<option value="${t}">${t}</option>`);
+                html += `</optgroup>`;
+            });
+            s1.innerHTML = html;
+            s2.innerHTML = html;
+            s1.value = "META";
+            s2.value = "IVV";
+        };
+
+        async function fetchStockData(ticker) {
+            // 1. Get Quote (Price + High/Low for Pivot Calculation)
+            const quoteRes = await fetch(`https://finnhub.io/api/v1/quote?symbol=${ticker}&token=${apiKey}`);
+            const quote = await quoteRes.json();
+            
+            // 2. Get Metrics (Valuation)
+            const metricRes = await fetch(`https://finnhub.io/api/v1/stock/metric?symbol=${ticker}&metric=all&token=${apiKey}`);
+            const mData = await metricRes.json();
+
+            // Calculate Pivot Points (Standard Formula)
+            // Pivot = (High + Low + Close) / 3
+            // R1 = (2 * Pivot) - Low
+            // S1 = (2 * Pivot) - High
+            const high = quote.h;
+            const low = quote.l;
+            const close = quote.c; // or quote.pc if looking at previous day strictly
+            
+            const pivot = (high + low + close) / 3;
+            const r1 = (2 * pivot) - low;
+            const s1 = (2 * pivot) - high;
+
+            return {
+                ticker: ticker,
+                price: quote.c || 0,
+                high: high,
+                low: low,
+                pe: mData.metric.peTTM || 0,
+                peg: mData.metric.pegTTM || 0,
+                growth: mData.metric.epsGrowth5Y || 0,
+                tech: { pivot, r1, s1 }
+            };
+        }
+
+        async function compareStocks() {
+            const t1 = document.getElementById('ticker1').value;
+            const t2 = document.getElementById('ticker2').value;
+
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+
+            try {
+                const [d1, d2] = await Promise.all([ fetchStockData(t1), fetchStockData(t2) ]);
+
+                renderCard(1, d1);
+                renderCard(2, d2);
+                updateChart(d1, d2);
+                generateVerdict(d1, d2);
+
+                document.getElementById('resultSection').classList.remove('hidden');
+            } catch (err) {
+                console.error(err);
+                alert("Error fetching data.");
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+            }
+        }
+
+        function renderCard(id, data) {
+            document.getElementById(`name${id}`).innerText = data.ticker;
+            document.getElementById(`price${id}`).innerText = `$${data.price.toFixed(2)}`;
+            
+            // Valuation
+            document.getElementById(`pe${id}`).innerText = data.pe.toFixed(2);
+            document.getElementById(`peg${id}`).innerText = data.peg.toFixed(2);
+            document.getElementById(`growth${id}`).innerText = data.growth.toFixed(2) + "%";
+
+            // Technical Levels
+            document.getElementById(`s1_${id}`).innerText = data.tech.s1.toFixed(2);
+            document.getElementById(`pivot_${id}`).innerText = data.tech.pivot.toFixed(2);
+            document.getElementById(`r1_${id}`).innerText = data.tech.r1.toFixed(2);
+
+            // Reset Glow
+            document.getElementById(`card${id}`).classList.remove('winner-glow');
+        }
+
+        function generateVerdict(d1, d2) {
+            // Logic: Compare PEG primarily for value
+            let winner = d1;
+            let loser = d2;
+            let id = 1;
+
+            // Simple scoring based on PEG (Positive and lower is better)
+            let score1 = 0;
+            if (d1.peg > 0 && d1.peg < 2) score1 += 2;
+            if (d1.peg > 0 && d1.peg < d2.peg) score1++;
+            if (d1.growth > d2.growth) score1++;
+
+            let score2 = 0;
+            if (d2.peg > 0 && d2.peg < 2) score2 += 2;
+            if (d2.peg > 0 && d2.peg < d1.peg) score2++;
+            if (d2.growth > d1.growth) score2++;
+
+            let reason = "";
+            if (score1 > score2) {
+                document.getElementById('card1').classList.add('winner-glow');
+                reason = `<strong class="text-white">${d1.ticker}</strong> ดูดีกว่า! เพราะมี Valuation ที่คุ้มค่ากว่า (PEG ${d1.peg.toFixed(2)}) หรือการเติบโตที่สูงกว่า. <br><br>👉 <b>กลยุทธ์:</b> รอรับที่แนวรับ <b>$${d1.tech.s1.toFixed(2)}</b>`;
+            } else if (score2 > score1) {
+                document.getElementById('card2').classList.add('winner-glow');
+                reason = `<strong class="text-white">${d2.ticker}</strong> ชนะรอบนี้! พื้นฐานดูแข็งแกร่งกว่าในราคานี้. <br><br>👉 <b>กลยุทธ์:</b> ถ้าราคาใกล้แนวรับ <b>$${d2.tech.s1.toFixed(2)}</b> น่าสนใจสะสม`;
+            } else {
+                reason = "ทั้งคู่สูสีกันมาก! ให้ดูแนวรับแนวต้านประกอบการตัดสินใจ";
+            }
+            document.getElementById('verdictText').innerHTML = reason;
+        }
+
+        function updateChart(d1, d2) {
+            const ctx = document.getElementById('compChart').getContext('2d');
+            if(myChart) myChart.destroy();
+
+            myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['P/E Ratio', 'PEG (x10)', 'Growth %'],
+                    datasets: [
+                        { label: d1.ticker, data: [d1.pe, d1.peg*10, d1.growth], backgroundColor: '#4f46e5', borderRadius: 4 },
+                        { label: d2.ticker, data: [d2.pe, d2.peg*10, d2.growth], backgroundColor: '#ec4899', borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
